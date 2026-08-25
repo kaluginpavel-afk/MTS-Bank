@@ -1,0 +1,581 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Структура стрима — Развитие цифровой платформы ЮЛ</title>
+  <style>
+    :root {
+      --ink: #171a23;
+      --muted: #666b7a;
+      --paper: #f5f3ef;
+      --card: #fffdfa;
+      --line: #d9d4cc;
+      --red: #e30611;
+      --red-dark: #a90009;
+      --violet: #6b4eff;
+      --blue: #2878ff;
+      --green: #148a64;
+      --amber: #c87b00;
+      --shadow: 0 16px 50px rgba(29, 24, 20, .08);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 8% 2%, rgba(227, 6, 17, .08), transparent 24rem),
+        radial-gradient(circle at 95% 16%, rgba(107, 78, 255, .07), transparent 26rem),
+        var(--paper);
+      font-family: Inter, "Segoe UI", Arial, sans-serif;
+    }
+
+    .page {
+      width: min(1540px, calc(100% - 40px));
+      margin: 0 auto;
+      padding: 34px 0 56px;
+    }
+
+    header {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 28px;
+      align-items: end;
+      margin-bottom: 28px;
+    }
+
+    .eyebrow {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      color: var(--red);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 28px;
+      height: 4px;
+      border-radius: 10px;
+      background: var(--red);
+    }
+
+    h1 {
+      max-width: 920px;
+      margin: 10px 0 10px;
+      font-size: clamp(34px, 5vw, 68px);
+      line-height: .98;
+      letter-spacing: -.055em;
+    }
+
+    .subtitle {
+      max-width: 780px;
+      margin: 0;
+      color: var(--muted);
+      font-size: 16px;
+      line-height: 1.5;
+    }
+
+    .date {
+      color: var(--muted);
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 32px;
+    }
+
+    .metric {
+      min-height: 106px;
+      padding: 20px;
+      border: 1px solid rgba(217, 212, 204, .9);
+      border-radius: 20px;
+      background: rgba(255, 253, 250, .75);
+      box-shadow: 0 8px 30px rgba(29, 24, 20, .04);
+    }
+
+    .metric strong {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 38px;
+      line-height: 1;
+      letter-spacing: -.04em;
+    }
+
+    .metric span {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin: 0 0 18px;
+    }
+
+    .toolbar-label {
+      margin-right: 4px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+    }
+
+    button {
+      padding: 8px 12px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: var(--ink);
+      background: rgba(255, 253, 250, .75);
+      cursor: pointer;
+      font: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      transition: .18s ease;
+    }
+
+    button:hover, button.active {
+      color: white;
+      border-color: var(--ink);
+      background: var(--ink);
+    }
+
+    .stream-card {
+      position: relative;
+      max-width: 980px;
+      margin: 0 auto 56px;
+      padding: 24px;
+      border: 1px solid rgba(227, 6, 17, .2);
+      border-radius: 26px;
+      background: linear-gradient(130deg, #fff 0%, #fff7f7 100%);
+      box-shadow: var(--shadow);
+    }
+
+    .stream-card::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: -36px;
+      width: 1px;
+      height: 36px;
+      background: var(--line);
+    }
+
+    .stream-head, .team-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: flex-start;
+      margin-bottom: 16px;
+    }
+
+    .stream-title, .team-title {
+      margin: 0;
+      font-size: 20px;
+      line-height: 1.15;
+      letter-spacing: -.02em;
+    }
+
+    .stream-title { font-size: 24px; }
+
+    .caption {
+      margin-top: 5px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .team-total {
+      flex: 0 0 auto;
+      padding: 7px 10px;
+      border-radius: 10px;
+      color: var(--muted);
+      background: #f2efea;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .people {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .teams {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .teams::before {
+      content: "";
+      position: absolute;
+      top: -20px;
+      left: calc(16.666% + 3px);
+      right: calc(16.666% + 3px);
+      height: 1px;
+      background: var(--line);
+    }
+
+    .team-card {
+      position: relative;
+      padding: 20px;
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      background: var(--card);
+      box-shadow: 0 10px 36px rgba(29, 24, 20, .05);
+    }
+
+    .team-card::before {
+      content: "";
+      position: absolute;
+      top: -20px;
+      left: 50%;
+      width: 1px;
+      height: 20px;
+      background: var(--line);
+    }
+
+    .person {
+      position: relative;
+      min-height: 62px;
+      padding: 11px 12px 10px 16px;
+      overflow: hidden;
+      border: 1px solid #ebe7e1;
+      border-radius: 13px;
+      background: #fff;
+      transition: opacity .2s ease, transform .2s ease;
+    }
+
+    .person::before {
+      content: "";
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 4px;
+      background: var(--discipline);
+    }
+
+    .person.hidden {
+      display: none;
+    }
+
+    .name {
+      margin: 0 0 4px;
+      font-size: 12px;
+      font-weight: 800;
+      line-height: 1.25;
+    }
+
+    .role {
+      color: var(--muted);
+      font-size: 10px;
+      line-height: 1.35;
+    }
+
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 7px;
+    }
+
+    .tag {
+      padding: 3px 6px;
+      border-radius: 6px;
+      color: #555968;
+      background: #f2f0ec;
+      font-size: 9px;
+      font-weight: 800;
+    }
+
+    .tag.vacancy {
+      color: #fff;
+      background: var(--red);
+    }
+
+    .tag.leave {
+      color: #8a5900;
+      background: #fff0cf;
+    }
+
+    .support {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.5fr;
+      gap: 16px;
+      margin-top: 16px;
+    }
+
+    .support-card {
+      padding: 18px;
+      border: 1px dashed #cbc4ba;
+      border-radius: 18px;
+      background: rgba(255, 253, 250, .62);
+    }
+
+    .support-card h3 {
+      margin: 0 0 12px;
+      font-size: 14px;
+    }
+
+    .support-card .people { grid-template-columns: 1fr; }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+      margin-top: 24px;
+      padding: 16px 2px 0;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 10px;
+    }
+
+    .legend-item {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 3px;
+      background: var(--dot);
+    }
+
+    .note {
+      margin-left: auto;
+      max-width: 560px;
+      text-align: right;
+      line-height: 1.45;
+    }
+
+    [data-discipline="leadership"] { --discipline: var(--red); }
+    [data-discipline="product"] { --discipline: var(--violet); }
+    [data-discipline="analytics"] { --discipline: var(--amber); }
+    [data-discipline="development"] { --discipline: var(--blue); }
+    [data-discipline="quality"] { --discipline: var(--green); }
+    [data-discipline="design"] { --discipline: #e04f9a; }
+    [data-discipline="architecture"] { --discipline: #222735; }
+    [data-discipline="vacancy"] { --discipline: var(--red); }
+
+    @media (max-width: 1100px) {
+      .teams { grid-template-columns: 1fr; }
+      .teams::before, .team-card::before, .stream-card::after { display: none; }
+      .stream-card { margin-bottom: 16px; }
+      .support { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 700px) {
+      .page { width: min(100% - 24px, 1540px); padding-top: 24px; }
+      header { grid-template-columns: 1fr; }
+      .date { display: none; }
+      .summary { grid-template-columns: repeat(2, 1fr); }
+      .people { grid-template-columns: 1fr; }
+      .note { margin-left: 0; text-align: left; }
+    }
+
+    @media print {
+      @page { size: A3 landscape; margin: 9mm; }
+      body { background: white; }
+      .page { width: 100%; padding: 0; }
+      .toolbar { display: none; }
+      .metric, .stream-card, .team-card { box-shadow: none; }
+      .team-card, .stream-card, .person { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header>
+      <div>
+        <div class="eyebrow">Кластер цифрового бизнеса</div>
+        <h1>Развитие цифровой платформы юридических лиц</h1>
+        <p class="subtitle">Структура стрима: контур управления, три продуктовые команды и общие функции. Состав и распределение — по выгрузке на 21.08.</p>
+      </div>
+      <div class="date">Версия визуала · 25.08.2026</div>
+    </header>
+
+    <section class="summary" aria-label="Ключевые показатели">
+      <div class="metric"><strong>34</strong><span>сотрудника в выгрузке</span></div>
+      <div class="metric"><strong>31,5</strong><span>ЭАЧ сотрудников по файлу</span></div>
+      <div class="metric"><strong>3</strong><span>открытые вакансии</span></div>
+      <div class="metric"><strong>3</strong><span>продуктовые команды</span></div>
+    </section>
+
+    <div class="toolbar" aria-label="Фильтр по специализации">
+      <span class="toolbar-label">Показать</span>
+      <button class="active" data-filter="all">Всех</button>
+      <button data-filter="leadership">Лидерство</button>
+      <button data-filter="product">Продукт</button>
+      <button data-filter="analytics">Аналитика</button>
+      <button data-filter="development">Разработка</button>
+      <button data-filter="quality">Тестирование</button>
+      <button data-filter="design">Дизайн</button>
+      <button data-filter="architecture">Архитектура</button>
+      <button data-filter="vacancy">Вакансии</button>
+    </div>
+
+    <section class="stream-card">
+      <div class="stream-head">
+        <div>
+          <h2 class="stream-title">Контур стрима</h2>
+          <div class="caption">Лидерство, архитектура, продуктовая аналитика, дизайн и методология</div>
+        </div>
+        <div class="team-total">7 позиций · 6,5 ЭАЧ</div>
+      </div>
+      <div class="people">
+        <article class="person" data-discipline="leadership">
+          <div class="name">Калугин Павел Михайлович</div>
+          <div class="role">Бизнес-лидер</div>
+          <div class="meta"><span class="tag">1 ЭАЧ</span></div>
+        </article>
+        <article class="person" data-discipline="leadership">
+          <div class="name">Шмаевка Владимир Сергеевич</div>
+          <div class="role">Технический лидер стрима</div>
+          <div class="meta"><span class="tag">1 ЭАЧ</span></div>
+        </article>
+        <article class="person" data-discipline="analytics">
+          <div class="name">Абрамов Александр Андреевич</div>
+          <div class="role">Ведущий продуктовый аналитик</div>
+          <div class="meta"><span class="tag">1 ЭАЧ</span></div>
+        </article>
+        <article class="person" data-discipline="architecture">
+          <div class="name">Репин Дмитрий Викторович</div>
+          <div class="role">Архитектор</div>
+          <div class="meta"><span class="tag">1 ЭАЧ</span><span class="tag leave">Основной отпуск</span></div>
+        </article>
+        <article class="person" data-discipline="design">
+          <div class="name">Кондратович Константин Викторович</div>
+          <div class="role">Руководитель направления продуктового дизайна</div>
+          <div class="meta"><span class="tag">1 ЭАЧ</span></div>
+        </article>
+        <article class="person" data-discipline="design">
+          <div class="name">Дронова Наталья Анатольевна</div>
+          <div class="role">Дизайнер</div>
+          <div class="meta"><span class="tag">0,5 ЭАЧ</span></div>
+        </article>
+        <article class="person" data-discipline="vacancy">
+          <div class="name">Открытая позиция</div>
+          <div class="role">Методолог по регуляторным требованиям цифровых каналов обслуживания</div>
+          <div class="meta"><span class="tag vacancy">Вакансия</span><span class="tag">1 ЭАЧ</span></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="teams" aria-label="Продуктовые команды">
+      <article class="team-card">
+        <div class="team-head">
+          <div><h2 class="team-title">Развитие витрины ЮЛ</h2><div class="caption">Клиентский опыт и цифровая витрина</div></div>
+          <div class="team-total">10 · 9,5 ЭАЧ</div>
+        </div>
+        <div class="people">
+          <article class="person" data-discipline="product"><div class="name">Колесников Андрей Сергеевич</div><div class="role">Владелец продукта</div><div class="meta"><span class="tag">1 ЭАЧ</span></div></article>
+          <article class="person" data-discipline="analytics"><div class="name">Космачева Мария Алексеевна</div><div class="role">Ведущий системный аналитик</div><div class="meta"><span class="tag">1 ЭАЧ</span></div></article>
+          <article class="person" data-discipline="development"><div class="name">Трофимова Полина Михайловна</div><div class="role">Ведущий разработчик Java</div><div class="meta"><span class="tag">1 ЭАЧ</span></div></article>
+          <article class="person" data-discipline="development"><div class="name">Шпортак Лев Дмитриевич</div><div class="role">Ведущий разработчик Web</div><div class="meta"><span class="tag">1 ЭАЧ</span></div></article>
+          <article class="person" data-discipline="development"><div class="name">Игошев Дмитрий Вячеславович</div><div class="role">Ведущий разработчик Android</div><div class="meta"><span class="tag">1 ЭАЧ</span><span class="tag leave">Основной отпуск</span></div></article>
+          <article class="person" data-discipline="development"><div class="name">Исаев Владислав Игоревич</div><div class="role">Технический лидер iOS</div><div class="meta"><span class="tag">1 ЭАЧ</span><span class="tag leave">Основной отпуск</span></div></article>
+          <article class="person" data-discipline="quality"><div class="name">Алшевский Никита Александрович</div><div class="role">Ведущий инженер автоматизации тестирования</div><div class="meta"><span class="tag">1 ЭАЧ</span></div></article>
+          <article class="person" data-discipline="quality"><div class="name">Савотченко Нина Олеговна</div><div class="role">Ведущий инженер тестирования</div><div class="meta"><span class="tag">1 ЭАЧ</span></div></article>
+          <article class="person" data-discipline="quality"><div class="name">Федина Екатерина Сергеевна</div><div class="role">Старший инженер тестирования</div><div class="meta"><span class="tag">1 ЭАЧ</span><span class="tag leave">Отпуск по беременности и родам</span></div></article>
+          <article class="person" data-discipline="quality"><div class="name">Фоменко Евгения Владимировна</div><div class="role">Ведущий инженер тестирования</div><div class="meta"><span class="tag">0,5 ЭАЧ</span><span class="tag leave">Отпуск по беременности и родам</span></div></article>
+        </div>
+      </article>
+
+      <article class="team-card">
+        <div class="team-head">
+          <div><h2 class="team-title">Развитие платформы ЮЛ</h2><div class="caption">Платформенные сервисы и мобильная разработка</div></div>
+          <div class="team-total">11 · 10,5 ЭАЧ</div>
+        </div>
+        <div class="people">
+          <article class="person" data-discipline="product"><div class="name">Соколинский Юрий Валерьевич</div><div class="role">Менеджер по продукту</div><div class="meta"><span class="tag">1 ЭАЧ</span></div></article>
+          <article class="person" data-discipline="analytics"><div class="name">Федорова Ольга Алексеевна</div><div class="role">Технический лидер системной аналитики</div><div class="meta"><span class="tag">1 ЭАЧ</span></div></article>
+          <article class="person" data-discipline="development"><div class="name">Бобровский Антон Сергеевич</div><div class="role">Ведущий разработчик Java</div><div class="meta"><span class="tag">1 ЭАЧ</span></div></article>
+          <article class="person" data-discipline="development"><div class="name">Пасечников Ростислав Иванович</div><div class="role">Старший разработчик Java</div><div class="meta"><span class="tag">1 ЭАЧ</span></div></article>
+          <article class="person" data-discipline="development"><div class="name">Гавришов Дмитрий Алексеевич</div><div class="role">Ведущий разработчик Web</div><div class="meta"><span class="tag">1 ЭАЧ</span></div></article>
+          <article class="person" data-discipline="development"><div class="name">Кривопиша Сергей Борисович</div><div class="role">Технический лидер Android</div><div class="meta"><span class="tag">1 ЭАЧ</span></div></article>
+          <article class="person" data-discipline="development"><div class="name">Оганисян Айк Саядович</div><div class="role">Старший разработчик iOS</div><div class="meta"><span class="tag">1 ЭАЧ</span></div></article>
+          <article class="person" data-discipline="quality"><div class="name">Бармин Дмитрий Валерьевич</div><div class="role">Ведущий инженер тестирования</div><div class="meta"><span class="tag">1 ЭАЧ</span></div></article>
+          <article class="person" data-discipline="quality"><div class="name">Куликова Мария Анатольевна</div><div class="role">Ведущий инженер тестирования</div><div class="meta"><span class="tag">1 ЭАЧ</span></div></article>
+          <article class="person" data-discipline="quality"><div class="name">Жеребилов Дмитрий Евгеньевич</div><div class="role">Ведущий инженер тестирования</div><div class="meta"><span class="tag">0,5 ЭАЧ</span></div></article>
+          <article class="person" data-discipline="quality"><div class="name">Шундиков Данила Алексеевич</div><div class="role">Инженер автоматизации тестирования</div><div class="meta"><span class="tag">1 ЭАЧ</span></div></article>
+        </div>
+      </article>
+
+      <article class="team-card">
+        <div class="team-head">
+          <div><h2 class="team-title">Сайт МСБ</h2><div class="caption">Публичный цифровой канал для малого бизнеса</div></div>
+          <div class="team-total">5 · 4 ЭАЧ*</div>
+        </div>
+        <div class="people">
+          <article class="person" data-discipline="analytics"><div class="name">Крылова Ксения Дмитриевна</div><div class="role">Ведущий системный аналитик</div><div class="meta"><span class="tag">1 ЭАЧ</span></div></article>
+          <article class="person" data-discipline="development"><div class="name">Мухаметжанов Руслан Рушанович</div><div class="role">Старший разработчик Java</div><div class="meta"><span class="tag">1 ЭАЧ</span></div></article>
+          <article class="person" data-discipline="development"><div class="name">Титовский Евгений Владимирович</div><div class="role">Ведущий разработчик Web</div><div class="meta"><span class="tag">1 ЭАЧ</span></div></article>
+          <article class="person" data-discipline="quality"><div class="name">Таманова Юлия Дмитриевна</div><div class="role">Ведущий инженер тестирования</div><div class="meta"><span class="tag">1 ЭАЧ</span></div></article>
+          <article class="person" data-discipline="vacancy"><div class="name">Открытая позиция</div><div class="role">Менеджер по продукту</div><div class="meta"><span class="tag vacancy">Вакансия</span><span class="tag">ЭАЧ не указан</span></div></article>
+        </div>
+      </article>
+    </section>
+
+    <section class="support" aria-label="Общие и специальные позиции">
+      <article class="support-card">
+        <h3>Релизная функция</h3>
+        <div class="people">
+          <article class="person" data-discipline="quality"><div class="name">Афанасьев Павел Михайлович</div><div class="role">Руководитель направления тестирования</div><div class="meta"><span class="tag">1 ЭАЧ</span></div></article>
+        </div>
+      </article>
+      <article class="support-card">
+        <h3>Кластерная аллокация</h3>
+        <div class="people">
+          <article class="person" data-discipline="design"><div class="name">Богданов Андрей Юрьевич</div><div class="role">Руководитель направления продуктового дизайна</div><div class="meta"><span class="tag">0,5 ЭАЧ</span></div></article>
+        </div>
+      </article>
+      <article class="support-card">
+        <h3>Замещение и отдельная вакансия</h3>
+        <div class="people">
+          <article class="person" data-discipline="design"><div class="name">Мартемьянова Екатерина Сергеевна</div><div class="role">Дизайнер · позиция замещается Н. Дроновой</div><div class="meta"><span class="tag">0,5 ЭАЧ</span><span class="tag leave">Отпуск по уходу за ребёнком</span></div></article>
+          <article class="person" data-discipline="vacancy"><div class="name">Открытая позиция</div><div class="role">Ведущий релиз-менеджер</div><div class="meta"><span class="tag vacancy">Вакансия</span><span class="tag">ЭАЧ не указан</span></div></article>
+        </div>
+      </article>
+    </section>
+
+    <footer class="legend">
+      <span class="legend-item"><i class="dot" style="--dot: var(--red)"></i>Лидерство / вакансии</span>
+      <span class="legend-item"><i class="dot" style="--dot: var(--violet)"></i>Продукт</span>
+      <span class="legend-item"><i class="dot" style="--dot: var(--amber)"></i>Аналитика</span>
+      <span class="legend-item"><i class="dot" style="--dot: var(--blue)"></i>Разработка</span>
+      <span class="legend-item"><i class="dot" style="--dot: var(--green)"></i>Тестирование</span>
+      <span class="legend-item"><i class="dot" style="--dot: #e04f9a"></i>Дизайн</span>
+      <span class="note">* ЭАЧ рассчитан только по заполненным значениям исходной выгрузки. Вакансии релиз-менеджера и менеджера по продукту не имеют указанного ЭАЧ и поэтому не входят в сумму.</span>
+    </footer>
+  </main>
+
+  <script>
+    const buttons = document.querySelectorAll("[data-filter]");
+    const people = document.querySelectorAll(".person");
+
+    buttons.forEach((button) => {
+      button.addEventListener("click", () => {
+        const filter = button.dataset.filter;
+        buttons.forEach((item) => item.classList.toggle("active", item === button));
+        people.forEach((person) => {
+          person.classList.toggle("hidden", filter !== "all" && person.dataset.discipline !== filter);
+        });
+      });
+    });
+  </script>
+</body>
+</html>
